@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración - Sant Patrici</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .topbar h1 {
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .back-link {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+
+        .back-link:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 15px 25px;
+            background: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .stat-card h3 {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f8f9fa;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .badge-entrada {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-salida {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 15px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        .filter-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .action-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .danger-zone {
+            background: #fff5f5;
+            border: 2px solid #feb2b2;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .danger-zone h3 {
+            color: #c53030;
+            margin-bottom: 15px;
+        }
+
+        .info-box {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .info-box h3 {
+            color: #1e40af;
+            margin-bottom: 10px;
+        }
+
+        .info-box .code {
+            font-size: 32px;
+            font-weight: 700;
+            color: #3b82f6;
+            font-family: monospace;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #333;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            table {
+                font-size: 14px;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- PANTALLA DE LOGIN -->
+    <div id="loginScreen" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; justify-content: center; align-items: center; z-index: 9999;">
+        <div style="background: white; padding: 50px; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); max-width: 400px; width: 90%;">
+            <h2 style="text-align: center; color: #667eea; margin-bottom: 30px;">🔐 Acceso Administrador</h2>
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #333;">Contraseña:</label>
+                <input type="password" id="adminPassword" style="width: 100%; padding: 15px; border: 2px solid #e9ecef; border-radius: 8px; font-size: 18px;" placeholder="Introduce la contraseña" onkeypress="if(event.key==='Enter') verificarAcceso()">
+            </div>
+            <button onclick="verificarAcceso()" style="width: 100%; padding: 15px; background: #667eea; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer;">Acceder</button>
+            <p id="errorLogin" style="color: #ef4444; margin-top: 15px; text-align: center; display: none; font-weight: 600;"></p>
+            <a href="index.html" style="display: block; text-align: center; margin-top: 20px; color: #667eea; text-decoration: none;">← Volver al fichaje</a>
+        </div>
+    </div>
+
+    <div class="topbar">
+        <h1>🔧 Panel de Administración - Sant Patrici</h1>
+        <a href="index.html" class="back-link">← Volver al Fichaje</a>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="cambiarTab('dashboard')">📊 Dashboard</button>
+            <button class="tab" onclick="cambiarTab('empleados')">👥 Empleados</button>
+            <button class="tab" onclick="cambiarTab('fichajes')">📋 Gestión Fichajes</button>
+            <button class="tab" onclick="cambiarTab('configuracion')">⚙️ Configuración</button>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div id="dashboard" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Fichajes</h3>
+                    <div class="value" id="totalFichajes">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Fichajes Hoy</h3>
+                    <div class="value" id="fichajesHoy">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Empleados Activos</h3>
+                    <div class="value" id="empleadosActivos">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Entradas Hoy</h3>
+                    <div class="value" id="entradasHoy">0</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📅 Últimos 10 Fichajes</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Empleado</th>
+                            <th>Tipo</th>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ultimosFichajes">
+                        <tr>
+                            <td colspan="4" class="empty-state">Cargando...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- EMPLEADOS -->
+        <div id="empleados" class="tab-content">
+            <div class="card">
+                <h2>➕ Agregar Nuevo Empleado</h2>
+                <div class="form-group">
+                    <label>Nombre Completo:</label>
+                    <input type="text" id="nuevoEmpleadoNombre" placeholder="Ej: María González">
+                </div>
+                <div class="form-group">
+                    <label>Código de Acceso (4 dígitos):</label>
+                    <input type="text" id="nuevoEmpleadoCodigo" maxlength="4" placeholder="1234">
+                </div>
+                <button class="btn btn-success" onclick="agregarEmpleado()">✓ Agregar Empleado</button>
+            </div>
+
+            <div class="card">
+                <h2>👥 Lista de Empleados</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Código</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaEmpleados">
+                        <tr>
+                            <td colspan="3" class="empty-state">Cargando...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- GESTIÓN FICHAJES -->
+        <div id="fichajes" class="tab-content">
+            <div class="card">
+                <h2>➕ Añadir Nuevo Fichaje Manual</h2>
+                <div class="form-group">
+                    <label>Empleado:</label>
+                    <select id="fichajeEmpleado">
+                        <option value="">-- Seleccionar --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Tipo:</label>
+                    <select id="fichajeTipo">
+                        <option value="entrada">Entrada</option>
+                        <option value="salida">Salida</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Fecha:</label>
+                    <input type="date" id="fichajeFecha">
+                </div>
+                <div class="form-group">
+                    <label>Hora:</label>
+                    <input type="time" id="fichajeHora">
+                </div>
+                <button class="btn btn-success" onclick="agregarFichajeManual()">✓ Agregar Fichaje</button>
+            </div>
+
+            <div class="card">
+                <h2>📋 Historial de Fichajes</h2>
+                <div class="filter-bar">
+                    <div class="form-group">
+                        <label>Filtrar por empleado:</label>
+                        <select id="filtroEmpleado" onchange="aplicarFiltros()">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha desde:</label>
+                        <input type="date" id="filtroFechaDesde" onchange="aplicarFiltros()">
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha hasta:</label>
+                        <input type="date" id="filtroFechaHasta" onchange="aplicarFiltros()">
+                    </div>
+                </div>
+                <div class="action-bar">
+                    <button class="btn btn-primary" onclick="exportarExcel()">📥 Exportar Excel</button>
+                    <button class="btn btn-danger" onclick="borrarTodosFichajes()">🗑️ Borrar Todo</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Empleado</th>
+                            <th>Tipo</th>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historialFichajes">
+                        <tr>
+                            <td colspan="5" class="empty-state">Cargando...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- CONFIGURACIÓN -->
+        <div id="configuracion" class="tab-content">
+            <div class="card">
+                <div class="info-box">
+                    <h3>🔐 Clave de Acceso al Panel</h3>
+                    <p>La clave actual es:</p>
+                    <div class="code">1714</div>
+                    <p style="margin-top: 10px; color: #666;">Para cambiar la clave, modifica la variable ADMIN_PASSWORD en el código.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="danger-zone">
+                    <h3>⚠️ Zona de Peligro</h3>
+                    <p style="margin-bottom: 15px;">Esta acción eliminará TODOS los datos del sistema.</p>
+                    <button class="btn btn-danger" onclick="resetearSistema()">🔄 Resetear Sistema Completo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Editar Empleado -->
+    <div id="modalEditarEmpleado" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✏️ Editar Empleado</h2>
+            </div>
+            <div class="form-group">
+                <label>Nombre Completo:</label>
+                <input type="text" id="editarEmpleadoNombre">
+            </div>
+            <div class="form-group">
+                <label>Código de Acceso (4 dígitos):</label>
+                <input type="text" id="editarEmpleadoCodigo" maxlength="4">
+            </div>
+            <input type="hidden" id="editarEmpleadoCodigoOriginal">
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-secondary" onclick="cerrarModalEmpleado()">✕ Cancelar</button>
+                <button class="btn btn-primary" onclick="guardarEmpleado()">💾 Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Editar Fichaje -->
+    <div id="modalEditarFichaje" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✏️ Editar Fichaje</h2>
+            </div>
+            <div class="form-group">
+                <label>Empleado:</label>
+                <input type="text" id="editarFichajeEmpleado" readonly>
+            </div>
+            <div class="form-group">
+                <label>Tipo:</label>
+                <select id="editarFichajeTipo">
+                    <option value="entrada">Entrada</option>
+                    <option value="salida">Salida</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Fecha:</label>
+                <input type="date" id="editarFichajeFecha">
+            </div>
+            <div class="form-group">
+                <label>Hora:</label>
+                <input type="time" id="editarFichajeHora">
+            </div>
+            <input type="hidden" id="editarFichajeId">
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-secondary" onclick="cerrarModalFichaje()">✕ Cancelar</button>
+                <button class="btn btn-primary" onclick="guardarFichaje()">💾 Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // SISTEMA DE AUTENTICACIÓN
+        const ADMIN_PASSWORD = "1714";
+
+        window.verificarAcceso = function() {
+            const password = document.getElementById('adminPassword').value;
+            const errorElement = document.getElementById('errorLogin');
+
+            if (password === ADMIN_PASSWORD) {
+                document.getElementById('loginScreen').style.display = 'none';
+                sessionStorage.setItem('adminAuth', 'true');
+            } else {
+                errorElement.textContent = '❌ Contraseña incorrecta';
+                errorElement.style.display = 'block';
+                document.getElementById('adminPassword').value = '';
+            }
+        };
+
+        // Verificar si ya está autenticado
+        if (sessionStorage.getItem('adminAuth') === 'true') {
+            document.getElementById('loginScreen').style.display = 'none';
+        }
+
+        // FIREBASE
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getFirestore, collection, getDocs, addDoc, deleteDoc, updateDoc, doc, setDoc, getDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDCfqP7vU95vBjQTn3HZWRmUbP0AXrFg9w",
+            authDomain: "control-horario-sant-patrici.firebaseapp.com",
+            projectId: "control-horario-sant-patrici",
+            storageBucket: "control-horario-sant-patrici.firebasestorage.app",
+            messagingSenderId: "1069843434116",
+            appId: "1:1069843434116:web:5ea13b1fa0fefadcdcb6fc"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let empleadosData = {};
+        let fichajesData = [];
+
+        // CARGAR EMPLEADOS DESDE FIREBASE
+        async function cargarEmpleadosDesdeFirebase() {
+            try {
+                const docRef = doc(db, 'configuracion', 'empleados');
+                const docSnap = await getDoc(docRef);
+                
+                if (docSnap.exists()) {
+                    empleadosData = docSnap.data().lista || {};
+                } else {
+                    // Crear documento con empleados por defecto
+                    empleadosData = {
+                        "1234": "Juan Pérez",
+                        "5678": "María García",
+                        "9012": "Carlos López",
+                        "3456": "Ana Martínez",
+                        "7890": "Pedro Sánchez"
+                    };
+                    await setDoc(docRef, { lista: empleadosData });
+                }
+                
+                document.getElementById('empleadosActivos').textContent = Object.keys(empleadosData).length;
+            } catch (error) {
+                console.error('Error al cargar empleados:', error);
+                alert('Error al cargar empleados desde Firebase');
+            }
+        }
+
+        // GUARDAR EMPLEADOS EN FIREBASE
+        async function guardarEmpleadosEnFirebase() {
+            try {
+                const docRef = doc(db, 'configuracion', 'empleados');
+                await setDoc(docRef, { lista: empleadosData });
+                console.log('✅ Empleados guardados en Firebase');
+            } catch (error) {
+                console.error('Error al guardar empleados:', error);
+                throw error;
+            }
+        }
+
+        // FUNCIONES DE FORMATEO
+        function formatearFecha(timestamp) {
+            if (!timestamp) return 'Sin fecha';
+            
+            try {
+                let fecha;
+                
+                if (timestamp && typeof timestamp.toDate === 'function') {
+                    fecha = timestamp.toDate();
+                } 
+                else if (typeof timestamp === 'string') {
+                    if (timestamp.includes('-')) {
+                        const [año, mes, dia] = timestamp.split('-');
+                        return `${dia}/${mes}/${año}`;
+                    }
+                    fecha = new Date(timestamp);
+                }
+                else if (timestamp instanceof Date) {
+                    fecha = timestamp;
+                }
+                else if (typeof timestamp === 'number') {
+                    fecha = new Date(timestamp);
+                }
+                else if (timestamp.seconds) {
+                    fecha = new Date(timestamp.seconds * 1000);
+                }
+                else {
+                    return 'Fecha inválida';
+                }
+                
+                if (isNaN(fecha.getTime())) {
+                    return 'Fecha inválida';
+                }
+                
+                const dia = String(fecha.getDate()).padStart(2, '0');
+                const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+                const año = fecha.getFullYear();
+                
+                return `${dia}/${mes}/${año}`;
+            } catch (error) {
+                console.error('Error al formatear fecha:', error, timestamp);
+                return 'Error en fecha';
+            }
+        }
+
+        function formatearHora(timestamp) {
+            if (!timestamp) return 'Sin hora';
+            
+            try {
+                let fecha;
+                
+                if (timestamp && typeof timestamp.toDate === 'function') {
+                    fecha = timestamp.toDate();
+                }
+                else if (typeof timestamp === 'string') {
+                    fecha = new Date(timestamp);
+                }
+                else if (timestamp instanceof Date) {
+                    fecha = timestamp;
+                }
+                else if (typeof timestamp === 'number') {
+                    fecha = new Date(timestamp);
+                }
+                else if (timestamp.seconds) {
+                    fecha = new Date(timestamp.seconds * 1000);
+                }
+                else {
+                    return 'Hora inválida';
+                }
+                
+                if (isNaN(fecha.getTime())) {
+                    return 'Hora inválida';
+                }
+                
+                const horas = String(fecha.getHours()).padStart(2, '0');
+                const minutos = String(fecha.getMinutes()).padStart(2, '0');
+                const segundos = String(fecha.getSeconds()).padStart(2, '0');
+                
+                return `${horas}:${minutos}:${segundos}`;
+            } catch (error) {
+                console.error('Error al formatear hora:', error, timestamp);
+                return 'Error en hora';
+            }
+        }
+
+        window.cambiarTab = function(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+
+            if (tabName === 'dashboard') cargarDashboard();
+            if (tabName === 'empleados') cargarEmpleados();
+            if (tabName === 'fichajes') cargarFichajes();
+        };
+
+        async function cargarDashboard() {
+            try {
+                const querySnapshot = await getDocs(collection(db, 'fichajes'));
+                
+                fichajesData = [];
+                querySnapshot.forEach((documento) => {
+                    const data = documento.data();
+                    fichajesData.push({ 
+                        id: documento.id, 
+                        ...data 
+                    });
+                });
+
+                fichajesData.sort((a, b) => {
+                    const getTime = (t) => {
+                        if (t?.toDate) return t.toDate().getTime();
+                        if (t?.seconds) return t.seconds * 1000;
+                        if (t instanceof Date) return t.getTime();
+                        if (typeof t === 'string') return new Date(t).getTime();
+                        return 0;
+                    };
+                    return getTime(b.timestamp) - getTime(a.timestamp);
+                });
+
+                const hoy = new Date().toISOString().split('T')[0];
+                const fichajesHoy = fichajesData.filter(f => {
+                    if (f.fecha) return f.fecha === hoy;
+                    if (f.timestamp) {
+                        let fechaFichaje;
+                        if (f.timestamp.toDate) {
+                            fechaFichaje = f.timestamp.toDate().toISOString().split('T')[0];
+                        } else if (f.timestamp.seconds) {
+                            fechaFichaje = new Date(f.timestamp.seconds * 1000).toISOString().split('T')[0];
+                        } else {
+                            fechaFichaje = new Date(f.timestamp).toISOString().split('T')[0];
+                        }
+                        return fechaFichaje === hoy;
+                    }
+                    return false;
+                });
+                const entradasHoy = fichajesHoy.filter(f => f.tipo === 'entrada');
+
+                document.getElementById('totalFichajes').textContent = fichajesData.length;
+                document.getElementById('fichajesHoy').textContent = fichajesHoy.length;
+                document.getElementById('entradasHoy').textContent = entradasHoy.length;
+
+                const ultimosFichajes = fichajesData.slice(0, 10);
+                const tbody = document.getElementById('ultimosFichajes');
+                
+                if (ultimosFichajes.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No hay fichajes registrados</td></tr>';
+                } else {
+                    tbody.innerHTML = ultimosFichajes.map(f => `
+                        <tr>
+                            <td><strong>${f.nombreEmpleado || f.empleado || 'Desconocido'}</strong></td>
+                            <td><span class="badge badge-${f.tipo}">${(f.tipo || 'entrada').toUpperCase()}</span></td>
+                            <td>${formatearFecha(f.timestamp || f.fecha)}</td>
+                            <td>${formatearHora(f.timestamp || f.hora)}</td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error al cargar dashboard:', error);
+                document.getElementById('ultimosFichajes').innerHTML = 
+                    '<tr><td colspan="4" class="empty-state" style="color: #ef4444;">Error al cargar fichajes</td></tr>';
+            }
+        }
+
+        async function cargarEmpleados() {
+            await cargarEmpleadosDesdeFirebase();
+            
+            const tbody = document.getElementById('listaEmpleados');
+            
+            if (Object.keys(empleadosData).length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" class="empty-state">No hay empleados registrados</td></tr>';
+            } else {
+                tbody.innerHTML = Object.entries(empleadosData).map(([codigo, nombre]) => `
+                    <tr>
+                        <td><strong>${nombre}</strong></td>
+                        <td><code>${codigo}</code></td>
+                        <td>
+                            <button class="btn btn-primary btn-small" onclick="editarEmpleadoModal('${codigo}', '${nombre.replace(/'/g, "\\'")}')">✏️ Editar</button>
+                            <button class="btn btn-danger btn-small" onclick="eliminarEmpleado('${codigo}')">🗑️ Eliminar</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        async function cargarFichajes() {
+            try {
+                const querySnapshot = await getDocs(collection(db, 'fichajes'));
+                
+                fichajesData = [];
+                querySnapshot.forEach((documento) => {
+                    fichajesData.push({ id: documento.id, ...documento.data() });
+                });
+
+                fichajesData.sort((a, b) => {
+                    const getTime = (t) => {
+                        if (t?.toDate) return t.toDate().getTime();
+                        if (t?.seconds) return t.seconds * 1000;
+                        if (t instanceof Date) return t.getTime();
+                        if (typeof t === 'string') return new Date(t).getTime();
+                        return 0;
+                    };
+                    return getTime(b.timestamp) - getTime(a.timestamp);
+                });
+
+                const selectEmpleado = document.getElementById('fichajeEmpleado');
+                const filtroEmpleado = document.getElementById('filtroEmpleado');
+                
+                const opcionesEmpleados = Object.values(empleadosData).map(nombre => 
+                    `<option value="${nombre}">${nombre}</option>`
+                ).join('');
+                
+                selectEmpleado.innerHTML = '<option value="">-- Seleccionar --</option>' + opcionesEmpleados;
+                filtroEmpleado.innerHTML = '<option value="">Todos</option>' + opcionesEmpleados;
+
+                const hoy = new Date().toISOString().split('T')[0];
+                document.getElementById('fichajeFecha').value = hoy;
+                document.getElementById('fichajeHora').value = new Date().toTimeString().slice(0, 5);
+
+                aplicarFiltros();
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        window.aplicarFiltros = function() {
+            const empleadoFiltro = document.getElementById('filtroEmpleado').value;
+            const fechaDesde = document.getElementById('filtroFechaDesde').value;
+            const fechaHasta = document.getElementById('filtroFechaHasta').value;
+
+            let fichajesFiltrados = fichajesData.filter(f => {
+                const nombreEmpleado = f.nombreEmpleado || f.empleado;
+                if (empleadoFiltro && nombreEmpleado !== empleadoFiltro) return false;
+                
+                let fechaFichaje = f.fecha;
+                if (!fechaFichaje && f.timestamp) {
+                    if (f.timestamp.toDate) {
+                        fechaFichaje = f.timestamp.toDate().toISOString().split('T')[0];
+                    } else if (f.timestamp.seconds) {
+                        fechaFichaje = new Date(f.timestamp.seconds * 1000).toISOString().split('T')[0];
+                    } else {
+                        fechaFichaje = new Date(f.timestamp).toISOString().split('T')[0];
+                    }
+                }
+                
+                if (fechaDesde && fechaFichaje < fechaDesde) return false;
+                if (fechaHasta && fechaFichaje > fechaHasta) return false;
+                return true;
+            });
+
+            const tbody = document.getElementById('historialFichajes');
+            
+            if (fichajesFiltrados.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No hay fichajes que coincidan con los filtros</td></tr>';
+            } else {
+                tbody.innerHTML = fichajesFiltrados.map(f => `
+                    <tr>
+                        <td><strong>${f.nombreEmpleado || f.empleado || 'Desconocido'}</strong></td>
+                        <td><span class="badge badge-${f.tipo}">${(f.tipo || 'entrada').toUpperCase()}</span></td>
+                        <td>${formatearFecha(f.timestamp || f.fecha)}</td>
+                        <td>${formatearHora(f.timestamp || f.hora)}</td>
+                        <td>
+                            <button class="btn btn-primary btn-small" onclick="editarFichajeModal('${f.id}')">✏️</button>
+                            <button class="btn btn-danger btn-small" onclick="eliminarFichaje('${f.id}')">🗑️</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        };
+
+        window.agregarEmpleado = async function() {
+            const nombre = document.getElementById('nuevoEmpleadoNombre').value.trim();
+            const codigo = document.getElementById('nuevoEmpleadoCodigo').value.trim();
+
+            if (!nombre || !codigo) {
+                alert('Por favor, completa todos los campos');
+                return;
+            }
+
+            if (codigo.length !== 4 || !/^\d+$/.test(codigo)) {
+                alert('El código debe ser de 4 dígitos numéricos');
+                return;
+            }
+
+            if (empleadosData[codigo]) {
+                alert('Este código ya está en uso');
+                return;
+            }
+
+            try {
+                empleadosData[codigo] = nombre;
+                await guardarEmpleadosEnFirebase();
+                
+                document.getElementById('nuevoEmpleadoNombre').value = '';
+                document.getElementById('nuevoEmpleadoCodigo').value = '';
+                
+                cargarEmpleados();
+                alert('✅ Empleado agregado correctamente');
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ Error al agregar empleado');
+            }
+        };
+
+        window.editarEmpleadoModal = function(codigo, nombre) {
+            document.getElementById('editarEmpleadoNombre').value = nombre;
+            document.getElementById('editarEmpleadoCodigo').value = codigo;
+            document.getElementById('editarEmpleadoCodigoOriginal').value = codigo;
+            document.getElementById('modalEditarEmpleado').classList.add('active');
+        };
+
+        window.cerrarModalEmpleado = function() {
+            document.getElementById('modalEditarEmpleado').classList.remove('active');
+        };
+
+        window.guardarEmpleado = async function() {
+            const nombre = document.getElementById('editarEmpleadoNombre').value.trim();
+            const codigo = document.getElementById('editarEmpleadoCodigo').value.trim();
+            const codigoOriginal = document.getElementById('editarEmpleadoCodigoOriginal').value;
+
+            if (!nombre || !codigo) {
+                alert('Por favor, completa todos los campos');
+                return;
+            }
+
+            if (codigo.length !== 4 || !/^\d+$/.test(codigo)) {
+                alert('El código debe ser de 4 dígitos numéricos');
+                return;
+            }
+
+            if (codigo !== codigoOriginal && empleadosData[codigo]) {
+                alert('Este código ya está en uso');
+                return;
+            }
+
+            try {
+                delete empleadosData[codigoOriginal];
+                empleadosData[codigo] = nombre;
+                
+                await guardarEmpleadosEnFirebase();
+                
+                cerrarModalEmpleado();
+                cargarEmpleados();
+                alert('✅ Empleado actualizado correctamente');
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ Error al actualizar empleado');
+            }
+        };
+
+        window.eliminarEmpleado = async function(codigo) {
+            if (!confirm('¿Estás seguro de eliminar este empleado?')) return;
+            
+            try {
+                delete empleadosData[codigo];
+                await guardarEmpleadosEnFirebase();
+                
+                cargarEmpleados();
+                alert('✅ Empleado eliminado correctamente');
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ Error al eliminar empleado');
+            }
+        };
+
+        window.agregarFichajeManual = async function() {
+            const empleado = document.getElementById('fichajeEmpleado').value;
+            const tipo = document.getElementById('fichajeTipo').value;
+            const fecha = document.getElementById('fichajeFecha').value;
+            const hora = document.getElementById('fichajeHora').value;
+
+            if (!empleado || !fecha || !hora) {
+                alert('Por favor, completa todos los campos');
+                return;
+            }
+
+            try {
+                await addDoc(collection(db, 'fichajes'), {
+                    nombreEmpleado: empleado,
+                    tipo: tipo,
+                    timestamp: new Date(fecha + 'T' + hora)
+                });
+
+                alert('✅ Fichaje agregado correctamente');
+                cargarFichajes();
+                cargarDashboard();
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ Error al agregar fichaje');
+            }
+        };
+
+        window.editarFichajeModal = function(id) {
+            const fichaje = fichajesData.find(f => f.id === id);
+            if (!fichaje) return;
+
+            document.getElementById('editarFichajeEmpleado').value = fichaje.nombreEmpleado || fichaje.empleado;
+            document.getElementById('editarFichajeTipo').value = fichaje.tipo;
+            
+            let fechaFichaje;
+            if (fichaje.timestamp?.toDate) {
+                fechaFichaje = fichaje.timestamp.toDate();
+            } else if (fichaje.timestamp?.seconds) {
+                fechaFichaje = new Date(fichaje.timestamp.seconds * 1000);
+            } else {
+                fechaFichaje = new Date(fichaje.timestamp);
+            }
+            
+            document.getElementById('editarFichajeFecha').value = fechaFichaje.toISOString().split('T')[0];
+            document.getElementById('editarFichajeHora').value = fechaFichaje.toTimeString().slice(0, 5);
+            document.getElementById('editarFichajeId').value = id;
+            document.getElementById('modalEditarFichaje').classList.add('active');
+        };
+
+        window.cerrarModalFichaje = function() {
+            document.getElementById('modalEditarFichaje').classList.remove('active');
+        };
+
+        window.guardarFichaje = async function() {
+            const id = document.getElementById('editarFichajeId').value;
+            const tipo = document.getElementById('editarFichajeTipo').value;
+            const fecha = document.getElementById('editarFichajeFecha').value;
+            const hora = document.getElementById('editarFichajeHora').value;
+
+            try {
+                await updateDoc(doc(db, 'fichajes', id), {
+                    tipo: tipo,
+                    timestamp: new Date(fecha + 'T' + hora)
+                });
+
+                alert('✅ Fichaje actualizado correctamente');
+                cerrarModalFichaje();
+                cargarFichajes();
+                cargarDashboard();
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ Error al actualizar fichaje');
+            }
+        };
+
+        window.eliminarFichaje = async function(id) {
+            if (!confirm('¿Estás seguro de eliminar este fichaje?')) return;
+
+            try {
+                await deleteDoc(doc(db, 'fichajes', id));
+                alert('✅ Fichaje eliminado correctamente');
+                cargarFichajes();
+                cargarDashboard();
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ Error al eliminar fichaje');
+            }
+        };
+
+        window.borrarTodosFichajes = async function() {
+            if (!confirm('⚠️ ¿Estás seguro de eliminar TODOS los fichajes? Esta acción NO se puede deshacer.')) return;
+            if (!confirm('Última confirmación. ¿Eliminar TODO el historial de fichajes?')) return;
+
+            try {
+                const querySnapshot = await getDocs(collection(db, 'fichajes'));
+                const deletePromises = [];
+                
+                querySnapshot.forEach((documento) => {
+                    deletePromises.push(deleteDoc(doc(db, 'fichajes', documento.id)));
+                });
+
+                await Promise.all(deletePromises);
+                alert('✅ Todos los fichajes han sido eliminados');
+                cargarFichajes();
+                cargarDashboard();
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ Error al eliminar fichajes');
+            }
+        };
+
+        window.resetearSistema = async function() {
+            if (!confirm('⚠️ PELIGRO: Esto eliminará TODOS los datos (fichajes y empleados). ¿Continuar?')) return;
+            if (!confirm('Esta es tu ÚLTIMA oportunidad. ¿Resetear el sistema completo?')) return;
+
+            try {
+                const querySnapshot = await getDocs(collection(db, 'fichajes'));
+                const deletePromises = [];
+                
+                querySnapshot.forEach((documento) => {
+                    deletePromises.push(deleteDoc(doc(db, 'fichajes', documento.id)));
+                });
+
+                await Promise.all(deletePromises);
+
+                empleadosData = {
+                    "1234": "Juan Pérez",
+                    "5678": "María García",
+                    "9012": "Carlos López",
+                    "3456": "Ana Martínez",
+                    "7890": "Pedro Sánchez"
+                };
+                
+                await guardarEmpleadosEnFirebase();
+
+                alert('✅ Sistema reseteado correctamente');
+                cargarDashboard();
+                cargarEmpleados();
+                cargarFichajes();
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ Error al resetear sistema');
+            }
+        };
+
+        // EXPORTAR A EXCEL
+        window.exportarExcel = function() {
+            const empleadoFiltro = document.getElementById('filtroEmpleado').value;
+            const fechaDesde = document.getElementById('filtroFechaDesde').value;
+            const fechaHasta = document.getElementById('filtroFechaHasta').value;
+
+            let fichajesFiltrados = fichajesData.filter(f => {
+                const nombreEmpleado = f.nombreEmpleado || f.empleado;
+                if (empleadoFiltro && nombreEmpleado !== empleadoFiltro) return false;
+                
+                let fechaFichaje = f.fecha;
+                if (!fechaFichaje && f.timestamp) {
+                    if (f.timestamp.toDate) {
+                        fechaFichaje = f.timestamp.toDate().toISOString().split('T')[0];
+                    } else if (f.timestamp.seconds) {
+                        fechaFichaje = new Date(f.timestamp.seconds * 1000).toISOString().split('T')[0];
+                    } else {
+                        fechaFichaje = new Date(f.timestamp).toISOString().split('T')[0];
+                    }
+                }
+                
+                if (fechaDesde && fechaFichaje < fechaDesde) return false;
+                if (fechaHasta && fechaFichaje > fechaHasta) return false;
+                return true;
+            });
+
+            if (fichajesFiltrados.length === 0) {
+                alert('No hay datos para exportar');
+                return;
+            }
+
+            fichajesFiltrados.sort((a, b) => {
+                const nombreA = a.nombreEmpleado || a.empleado;
+                const nombreB = b.nombreEmpleado || b.empleado;
+                if (nombreA !== nombreB) return nombreA.localeCompare(nombreB);
+                
+                const getTime = (t) => {
+                    if (t?.toDate) return t.toDate().getTime();
+                    if (t?.seconds) return t.seconds * 1000;
+                    if (t instanceof Date) return t.getTime();
+                    if (typeof t === 'string') return new Date(t).getTime();
+                    return 0;
+                };
+                return getTime(a.timestamp) - getTime(b.timestamp);
+            });
+
+            const datosDetalle = [['Empleado', 'Fecha', 'Entrada', 'Salida', 'Horas']];
+
+            const empleadosAgrupados = {};
+            fichajesFiltrados.forEach(f => {
+                const nombre = f.nombreEmpleado || f.empleado;
+                let fecha;
+                if (f.timestamp?.toDate) {
+                    fecha = f.timestamp.toDate().toISOString().split('T')[0];
+                } else if (f.timestamp?.seconds) {
+                    fecha = new Date(f.timestamp.seconds * 1000).toISOString().split('T')[0];
+                } else {
+                    fecha = new Date(f.timestamp).toISOString().split('T')[0];
+                }
+                
+                const clave = `${nombre}_${fecha}`;
+                
+                if (!empleadosAgrupados[clave]) {
+                    empleadosAgrupados[clave] = {
+                        nombre: nombre,
+                        fecha: fecha,
+                        entrada: null,
+                        salida: null
+                    };
+                }
+                
+                let hora;
+                if (f.timestamp?.toDate) {
+                    hora = f.timestamp.toDate();
+                } else if (f.timestamp?.seconds) {
+                    hora = new Date(f.timestamp.seconds * 1000);
+                } else {
+                    hora = new Date(f.timestamp);
+                }
+                
+                if (f.tipo === 'entrada') {
+                    empleadosAgrupados[clave].entrada = hora;
+                } else {
+                    empleadosAgrupados[clave].salida = hora;
+                }
+            });
+
+            Object.values(empleadosAgrupados).forEach(dia => {
+                let horasTrabajadas = '';
+                if (dia.entrada && dia.salida) {
+                    const minutos = (dia.salida - dia.entrada) / (1000 * 60);
+                    horasTrabajadas = (minutos / 60).toFixed(2);
+                }
+                
+                datosDetalle.push([
+                    dia.nombre,
+                    formatearFecha(dia.fecha),
+                    dia.entrada ? formatearHora(dia.entrada) : '',
+                    dia.salida ? formatearHora(dia.salida) : '',
+                    horasTrabajadas
+                ]);
+            });
+
+            const datosResumen = [['Empleado', 'Días Trabajados', 'Horas Totales', 'Horas/Mes Requeridas', 'Diferencia']];
+            
+            const resumenEmpleados = {};
+            Object.values(empleadosAgrupados).forEach(dia => {
+                if (!resumenEmpleados[dia.nombre]) {
+                    resumenEmpleados[dia.nombre] = {
+                        dias: new Set(),
+                        horasTotales: 0
+                    };
+                }
+                
+                resumenEmpleados[dia.nombre].dias.add(dia.fecha);
+                
+                if (dia.entrada && dia.salida) {
+                    const minutos = (dia.salida - dia.entrada) / (1000 * 60);
+                    resumenEmpleados[dia.nombre].horasTotales += (minutos / 60);
+                }
+            });
+
+            const horasMensualesRequeridas = 173.33;
+
+            Object.keys(resumenEmpleados).sort().forEach(nombre => {
+                const datos = resumenEmpleados[nombre];
+                const diasTrabajados = datos.dias.size;
+                const horasTotales = datos.horasTotales.toFixed(2);
+                const diferencia = (datos.horasTotales - horasMensualesRequeridas).toFixed(2);
+                
+                datosResumen.push([
+                    nombre,
+                    diasTrabajados,
+                    horasTotales,
+                    horasMensualesRequeridas.toFixed(2),
+                    diferencia
+                ]);
+            });
+
+            const wb = XLSX.utils.book_new();
+            
+            const wsDetalle = XLSX.utils.aoa_to_sheet(datosDetalle);
+            const wsResumen = XLSX.utils.aoa_to_sheet(datosResumen);
+            
+            wsDetalle['!cols'] = [
+                { wch: 20 },
+                { wch: 12 },
+                { wch: 10 },
+                { wch: 10 },
+                { wch: 10 }
+            ];
+            
+            wsResumen['!cols'] = [
+                { wch: 20 },
+                { wch: 18 },
+                { wch: 15 },
+                { wch: 22 },
+                { wch: 12 }
+            ];
+            
+            XLSX.utils.book_append_sheet(wb, wsDetalle, 'Detalle');
+            XLSX.utils.book_append_sheet(wb, wsResumen, 'Resumen');
+            
+            const nombreArchivo = `Fichajes_${empleadoFiltro || 'Todos'}_${new Date().toISOString().split('T')[0]}.xlsx`;
+            
+            XLSX.writeFile(wb, nombreArchivo);
+            
+            alert(`✅ Excel generado correctamente: ${nombreArchivo}`);
+        };
+
+        // Cargar datos iniciales
+        cargarEmpleadosDesdeFirebase().then(() => {
+            cargarDashboard();
+        });
+    </script>
+</body>
+</html>

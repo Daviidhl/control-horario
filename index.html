@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Horario - Sant Patrici</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            max-width: 1200px;
+            width: 100%;
+            max-height: 90vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .header .date-time {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .content {
+            padding: 30px 40px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .left-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .pin-display {
+            background: #f8f9fa;
+            border: 3px solid #e9ecef;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 42px;
+            font-weight: 700;
+            color: #667eea;
+            letter-spacing: 8px;
+            font-family: monospace;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .key {
+            background: #b8c9d9;
+            border: none;
+            border-radius: 15px;
+            padding: 20px;
+            font-size: 28px;
+            font-weight: 700;
+            color: #2c3e50;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .key:hover {
+            background: #a0b5c9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .key:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .key.special {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .key.special:hover {
+            background: #c0392b;
+        }
+
+        .key.clear {
+            background: #95a5a6;
+            color: white;
+            font-size: 18px;
+        }
+
+        .key.clear:hover {
+            background: #7f8c8d;
+        }
+
+        .key.zero {
+            background: #b8c9d9;
+        }
+
+        .right-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .action-btn {
+            padding: 30px;
+            border: none;
+            border-radius: 20px;
+            font-size: 26px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .action-btn:active {
+            transform: translateY(-2px);
+        }
+
+        .btn-entrada {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-salida {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .message {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 16px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 2px solid #10b981;
+        }
+
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 2px solid #ef4444;
+        }
+
+        .message.warning {
+            background: #fef3c7;
+            color: #92400e;
+            border: 2px solid #f59e0b;
+        }
+
+        .admin-link {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .admin-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .admin-link a:hover {
+            color: #5568d3;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                padding: 30px 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .header .date-time {
+                font-size: 16px;
+            }
+
+            .pin-display {
+                font-size: 36px;
+                padding: 20px;
+                min-height: 60px;
+            }
+
+            .key {
+                padding: 20px;
+                font-size: 28px;
+            }
+
+            .action-btn {
+                padding: 30px;
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏫 Sant Patrici - Control Horario</h1>
+            <div class="date-time" id="dateTime"></div>
+        </div>
+
+        <div class="content">
+            <div class="left-section">
+                <div class="pin-display" id="pinDisplay">----</div>
+                
+                <div class="keypad">
+                    <button class="key" onclick="agregarDigito('1')">1</button>
+                    <button class="key" onclick="agregarDigito('2')">2</button>
+                    <button class="key" onclick="agregarDigito('3')">3</button>
+                    
+                    <button class="key" onclick="agregarDigito('4')">4</button>
+                    <button class="key" onclick="agregarDigito('5')">5</button>
+                    <button class="key" onclick="agregarDigito('6')">6</button>
+                    
+                    <button class="key" onclick="agregarDigito('7')">7</button>
+                    <button class="key" onclick="agregarDigito('8')">8</button>
+                    <button class="key" onclick="agregarDigito('9')">9</button>
+                    
+                    <button class="key clear" onclick="borrarDigito()">Borrar</button>
+                    <button class="key zero" onclick="agregarDigito('0')">0</button>
+                    <button class="key special" onclick="limpiarCodigo()">✕</button>
+                </div>
+            </div>
+
+            <div class="right-section">
+                <button class="action-btn btn-entrada" onclick="registrarFichaje('entrada')">
+                    ⬇️ ENTRADA
+                </button>
+                <button class="action-btn btn-salida" onclick="registrarFichaje('salida')">
+                    ⬆️ SALIDA
+                </button>
+
+                <div id="message" class="message"></div>
+            </div>
+        </div>
+
+        <div class="admin-link">
+            <a href="admin.html">🔧 Panel de Administración</a>
+        </div>
+    </div>
+
+    <script type="module">
+        // FIREBASE
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getFirestore, collection, addDoc, doc, getDoc, query, where, orderBy, limit, getDocs } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDCfqP7vU95vBjQTn3HZWRmUbP0AXrFg9w",
+            authDomain: "control-horario-sant-patrici.firebaseapp.com",
+            projectId: "control-horario-sant-patrici",
+            storageBucket: "control-horario-sant-patrici.firebasestorage.app",
+            messagingSenderId: "1069843434116",
+            appId: "1:1069843434116:web:5ea13b1fa0fefadcdcb6fc"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let codigoActual = '';
+        let empleadosData = {};
+
+        // CARGAR EMPLEADOS DESDE FIREBASE
+        async function cargarEmpleadosDesdeFirebase() {
+            try {
+                const docRef = doc(db, 'configuracion', 'empleados');
+                const docSnap = await getDoc(docRef);
+                
+                if (docSnap.exists()) {
+                    empleadosData = docSnap.data().lista || {};
+                    console.log('✅ Empleados cargados desde Firebase:', Object.keys(empleadosData).length);
+                } else {
+                    console.warn('⚠️ No se encontró documento de empleados en Firebase');
+                    empleadosData = {};
+                }
+            } catch (error) {
+                console.error('❌ Error al cargar empleados:', error);
+                empleadosData = {};
+            }
+        }
+
+        // Cargar empleados al iniciar
+        cargarEmpleadosDesdeFirebase();
+
+        // OBTENER SALUDO SEGÚN LA HORA
+        function obtenerSaludo() {
+            const hora = new Date().getHours();
+            if (hora >= 6 && hora < 14) {
+                return '☀️ Buenos días';
+            } else if (hora >= 14 && hora < 21) {
+                return '🌤️ Buenas tardes';
+            } else {
+                return '🌙 Buenas noches';
+            }
+        }
+
+        // ACTUALIZAR FECHA Y HORA
+        function actualizarReloj() {
+            const ahora = new Date();
+            const opciones = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            };
+            document.getElementById('dateTime').textContent = ahora.toLocaleDateString('es-ES', opciones);
+        }
+
+        setInterval(actualizarReloj, 1000);
+        actualizarReloj();
+
+        // FUNCIONES DEL TECLADO
+        window.agregarDigito = function(digito) {
+            if (codigoActual.length < 4) {
+                codigoActual += digito;
+                actualizarDisplay();
+            }
+        };
+
+        window.borrarDigito = function() {
+            codigoActual = codigoActual.slice(0, -1);
+            actualizarDisplay();
+        };
+
+        window.limpiarCodigo = function() {
+            codigoActual = '';
+            actualizarDisplay();
+        };
+
+        function actualizarDisplay() {
+            const display = document.getElementById('pinDisplay');
+            if (codigoActual.length === 0) {
+                display.textContent = '----';
+            } else {
+                display.textContent = codigoActual.padEnd(4, '-');
+            }
+        }
+
+        // VERIFICAR ÚLTIMO FICHAJE DEL DÍA
+        async function verificarUltimoFichaje(codigoEmpleado) {
+            try {
+                const ahora = new Date();
+                const inicioDelDia = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate(), 0, 0, 0);
+                
+                console.log('🔍 Verificando fichajes desde:', inicioDelDia);
+
+                const q = query(
+                    collection(db, 'fichajes'),
+                    where('codigoEmpleado', '==', codigoEmpleado),
+                    where('timestamp', '>=', inicioDelDia),
+                    orderBy('timestamp', 'desc'),
+                    limit(1)
+                );
+
+                const querySnapshot = await getDocs(q);
+                
+                if (querySnapshot.empty) {
+                    console.log('✅ No hay fichajes previos hoy');
+                    return null;
+                }
+
+                const ultimoFichaje = querySnapshot.docs[0].data();
+                console.log('📋 Último fichaje encontrado:', ultimoFichaje.tipo);
+                return ultimoFichaje.tipo;
+            } catch (error) {
+                console.error('❌ Error al verificar último fichaje:', error);
+                return null;
+            }
+        }
+
+        // REGISTRAR FICHAJE
+        window.registrarFichaje = async function(tipo) {
+            if (codigoActual.length !== 4) {
+                mostrarMensaje('Por favor, introduce un código de 4 dígitos', 'error');
+                return;
+            }
+
+            const nombreEmpleado = empleadosData[codigoActual];
+
+            if (!nombreEmpleado) {
+                mostrarMensaje('❌ Código incorrecto', 'error');
+                limpiarCodigo();
+                return;
+            }
+
+            // VERIFICAR SI YA EXISTE EL MISMO TIPO DE FICHAJE HOY
+            const ultimoTipo = await verificarUltimoFichaje(codigoActual);
+            
+            console.log('🔎 Último tipo:', ultimoTipo, '| Tipo solicitado:', tipo);
+            
+            if (ultimoTipo === tipo) {
+                const mensaje = tipo === 'entrada' 
+                    ? '⚠️ Ya has registrado una ENTRADA hoy. Debes registrar SALIDA primero.'
+                    : '⚠️ Ya has registrado una SALIDA. Debes registrar ENTRADA primero.';
+                mostrarMensaje(mensaje, 'warning');
+                limpiarCodigo();
+                return;
+            }
+
+            try {
+                await addDoc(collection(db, 'fichajes'), {
+                    nombreEmpleado: nombreEmpleado,
+                    codigoEmpleado: codigoActual,
+                    tipo: tipo,
+                    timestamp: new Date()
+                });
+
+                const saludo = obtenerSaludo();
+                const icono = tipo === 'entrada' ? '⬇️' : '⬆️';
+                mostrarMensaje(`${saludo}, ${nombreEmpleado}!\n${icono} ${tipo.toUpperCase()} registrada correctamente`, 'success');
+                limpiarCodigo();
+            } catch (error) {
+                console.error('❌ Error al registrar fichaje:', error);
+                mostrarMensaje('❌ Error al registrar fichaje', 'error');
+            }
+        };
+
+        function mostrarMensaje(texto, tipo) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = texto;
+            messageDiv.className = `message ${tipo}`;
+            messageDiv.style.display = 'block';
+
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 4000);
+        }
+
+        // Soporte para teclado físico
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') {
+                agregarDigito(e.key);
+            } else if (e.key === 'Backspace') {
+                borrarDigito();
+            } else if (e.key === 'Escape' || e.key === 'Delete') {
+                limpiarCodigo();
+            } else if (e.key === 'Enter') {
+                if (codigoActual.length === 4) {
+                    registrarFichaje('entrada');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
